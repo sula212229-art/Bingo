@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Bingo Infinito</title>
+
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  background: #0f172a;
+  color: white;
+}
+
+#bingo-board {
+  display: grid;
+  grid-template-columns: repeat(5, 70px);
+  gap: 8px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.cell {
+  width: 70px;
+  height: 70px;
+  background: white;
+  color: black;
+  font-weight: bold;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.marked {
+  background: #22c55e;
+  color: white;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎲 BINGO INFINITO</h1>
+
+<div id="bingo-board"></div>
+
+<script>
+let estado = JSON.parse(localStorage.getItem("bingoEstado")) || {};
+let contador = 1;
+
+function crearCelda(numero) {
+  let cell = document.createElement("div");
+  cell.classList.add("cell");
+  cell.innerText = numero;
+
+  if (estado[numero]) {
+    cell.classList.add("marked");
+  }
+
+  cell.onclick = () => {
+    cell.classList.toggle("marked");
+    estado[numero] = cell.classList.contains("marked");
+    localStorage.setItem("bingoEstado", JSON.stringify(estado));
+  };
+
+  return cell;
+}
+
+function generarInicial() {
+  for (let i = 0; i < 50; i++) {
+    document.getElementById("bingo-board").appendChild(crearCelda(contador));
+    contador++;
+  }
+}
+
+// 👇 genera más cuando haces scroll
+window.onscroll = () => {
+  if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 100) {
+    for (let i = 0; i < 20; i++) {
+      document.getElementById("bingo-board").appendChild(crearCelda(contador));
+      contador++;
+    }
+  }
+};
+
+window.onload = generarInicial;
+</script>
+
+</body>
+</html>
